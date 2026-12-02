@@ -13,6 +13,25 @@
         bridge_prefix: 24
         bridge_port_interface: dummy1
 
+    - name: Determine which container images to build
+      include_tasks: ../kayobe-base/kolla-build-facts.yml
+
+    - name: Prepare to build container images
+      when: ci_kolla_build_images | bool
+      block:
+        - name: Include tasks to prepare to build container images
+          include_tasks: ../kayobe-base/kolla-build-prepare.yml
+          vars:
+            ci_kolla_build_copy_projects: "{{ ci_kolla_build_source_projects }}"
+
+        # NOTE: There is no seed in this job, so build images on the
+        # controller.
+        - name: Ensure container images are built on the controllers
+          replace:
+            path: "{{ kayobe_config_src_dir }}/etc/kayobe/inventory/groups"
+            regexp: '^(\[container-image-builders:children\]\n(?:#.*\n)*)seed$'
+            replace: '\1controllers'
+
     # NOTE(mgoddard): Use the name zz-20-overrides.yml to ensure this takes
     # precedence over the standard config files, but can control order with the
     # priority (number after zz).
