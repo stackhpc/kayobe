@@ -1,0 +1,15 @@
+---
+fixes:
+  - |
+    Fixes an issue where the precedence of Kayobe environment dependencies
+    with no dependency between them could change from one run to the next.
+    When two such environments set the same variable, either value could be
+    used. These environments are now ordered as listed in ``dependencies`` in
+    ``.kayobe-environment``, with later ones taking precedence.
+upgrade:
+  - |
+    The precedence of Kayobe environment dependencies with no dependency
+    between them now follows the order they are listed in ``dependencies`` in
+    ``.kayobe-environment``, with later ones taking precedence. Previously it
+    could change from one run to the next. If two such environments set the
+    same variable, check that the one listed last has the value you want.
