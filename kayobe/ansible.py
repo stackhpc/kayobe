@@ -12,6 +12,7 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import argparse
 import errno
 import logging
 import os
@@ -37,6 +38,18 @@ ENVIRONMENT_ENV = "KAYOBE_ENVIRONMENT"
 LOG = logging.getLogger(__name__)
 
 
+class _EnvironmentAction(argparse.Action):
+    """Store --environment, and keep every value given in environments.
+
+    The last value given is the environment, as with the default action.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, values)
+        namespace.environments = (
+            list(getattr(namespace, "environments", None) or []) + [values])
+
+
 def add_args(parser):
     """Add arguments required for running Ansible playbooks to a parser."""
     default_config_path = os.getenv(CONFIG_PATH_ENV, DEFAULT_CONFIG_PATH)
@@ -55,8 +68,10 @@ def add_args(parser):
                              "the differences in those files; works great "
                              "with --check")
     parser.add_argument("--environment", default=default_environment,
-                        help="specify environment name (default=$%s or None)" %
-                             ENVIRONMENT_ENV)
+                        action=_EnvironmentAction,
+                        help="specify environment name (default=$%s or "
+                             "None). environment create --baseline takes "
+                             "it more than once" % ENVIRONMENT_ENV)
     parser.add_argument("-e", "--extra-vars", metavar="EXTRA_VARS",
                         action="append",
                         help="set additional variables as key=value or "

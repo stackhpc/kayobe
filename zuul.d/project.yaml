@@ -14,6 +14,7 @@
             files: THIS-JOB-IS-DISABLED
         - kayobe-tox-ansible-syntax
         - kayobe-tox-ansible
+        - kayobe-tox-environment-migration
         - kayobe-tox-molecule
         - kayobe-ansible-control-host-configure-rocky10
         - kayobe-ansible-control-host-configure-rocky10-podman

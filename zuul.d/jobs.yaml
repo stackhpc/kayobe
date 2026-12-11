@@ -1,5 +1,23 @@
 ---
 - job:
+    name: kayobe-tox-environment-migration
+    description: |
+      Tox job that moves reference site changes to Kayobe's sample
+      configuration into environments, as kayobe environment create
+      --baseline does. Experimental, so it does not vote.
+    parent: openstack-tox
+    voting: false
+    vars:
+      tox_envlist: environment-migration
+    files:
+      - ^etc/kayobe/.*
+      - ^kayobe/environment_migration.py$
+      - ^kayobe/tests/functional/.*
+      - ^kayobe/tests/unit/test_environment_migration.py$
+      - ^tox.ini$
+      - ^zuul.d/.*
+
+- job:
     name: kayobe-tox-ansible-syntax
     description: |
       Tox job that checks Ansible playbook syntax.

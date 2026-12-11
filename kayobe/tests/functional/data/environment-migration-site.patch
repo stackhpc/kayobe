@@ -1,0 +1,306 @@
+diff --git a/etc/kayobe/ansible/site-motd.yml b/etc/kayobe/ansible/site-motd.yml
+new file mode 100644
+index 0000000..5c76b79
+--- /dev/null
++++ b/etc/kayobe/ansible/site-motd.yml
+@@ -0,0 +1,6 @@
++---
++- hosts: overcloud
++  tasks:
++    - ansible.builtin.copy:
++        dest: /etc/motd
++        content: Site
+diff --git a/etc/kayobe/environments/mycloud-prod/inventory/hosts b/etc/kayobe/environments/mycloud-prod/inventory/hosts
+new file mode 100644
+index 0000000..908c77a
+--- /dev/null
++++ b/etc/kayobe/environments/mycloud-prod/inventory/hosts
+@@ -0,0 +1,14 @@
++[seed]
++seed1
++
++[controllers]
++ctl1
++
++[compute]
++cmp1
++
++[gpu]
++gpu1
++
++[infra-vms]
++dns1
+diff --git a/etc/kayobe/environments/mycloud-staging/inventory/hosts b/etc/kayobe/environments/mycloud-staging/inventory/hosts
+new file mode 100644
+index 0000000..d2de3bb
+--- /dev/null
++++ b/etc/kayobe/environments/mycloud-staging/inventory/hosts
+@@ -0,0 +1,14 @@
++[seed]
++seed2
++
++[controllers]
++ctl2
++
++[compute]
++cmp2
++
++[gpu]
++gpu2
++
++[infra-vms]
++dns2
+diff --git a/etc/kayobe/globals.yml b/etc/kayobe/globals.yml
+index c7a0865..8c8bd28 100644
+--- a/etc/kayobe/globals.yml
++++ b/etc/kayobe/globals.yml
+@@ -39,7 +39,7 @@
+ 
+ # User with which to access remote hosts. This user will be created if it does
+ # not exist.
+-#kayobe_ansible_user:
++kayobe_ansible_user: stack
+ 
+ ###############################################################################
+ # OS distribution.
+@@ -96,6 +96,12 @@
+ # Default is "default".
+ #network_engine: default
+ 
++###############################################################################
++# Site local configuration.
++
++site_growroot_group: "overcloud:!storage"
++site_swap_group: "overcloud"
++
+ ###############################################################################
+ # Dummy variable to allow Ansible to accept this file.
+ workaround_ansible_issue_8743: yes
+diff --git a/etc/kayobe/hooks/overcloud-host-configure/post.d/50-site-motd.yml b/etc/kayobe/hooks/overcloud-host-configure/post.d/50-site-motd.yml
+new file mode 120000
+index 0000000..4cfbb6f
+--- /dev/null
++++ b/etc/kayobe/hooks/overcloud-host-configure/post.d/50-site-motd.yml
+@@ -0,0 +1 @@
++../../../ansible/site-motd.yml
+\ No newline at end of file
+diff --git a/etc/kayobe/inventory/gis b/etc/kayobe/inventory/gis
+new file mode 100644
+index 0000000..dbbf421
+--- /dev/null
++++ b/etc/kayobe/inventory/gis
+@@ -0,0 +1,5 @@
++[gis]
++gi001 ipmi_address=192.0.2.30
++
++[compute:children]
++gis
+diff --git a/etc/kayobe/inventory/group_vars/compute/network-interfaces b/etc/kayobe/inventory/group_vars/compute/network-interfaces
+index 0592581..8c14582 100644
+--- a/etc/kayobe/inventory/group_vars/compute/network-interfaces
++++ b/etc/kayobe/inventory/group_vars/compute/network-interfaces
+@@ -18,3 +18,6 @@
+ ###############################################################################
+ # Dummy variable to allow Ansible to accept this file.
+ workaround_ansible_issue_8743: yes
++
++# Site: internal network.
++internal_interface: bond1
+diff --git a/etc/kayobe/inventory/group_vars/controllers/network-interfaces b/etc/kayobe/inventory/group_vars/controllers/network-interfaces
+index 1c6f81f..ea2df85 100644
+--- a/etc/kayobe/inventory/group_vars/controllers/network-interfaces
++++ b/etc/kayobe/inventory/group_vars/controllers/network-interfaces
+@@ -18,3 +18,6 @@
+ ###############################################################################
+ # Dummy variable to allow Ansible to accept this file.
+ workaround_ansible_issue_8743: yes
++
++# Site: internal network.
++internal_interface: bond0
+diff --git a/etc/kayobe/inventory/group_vars/gis/bmc b/etc/kayobe/inventory/group_vars/gis/bmc
+new file mode 100644
+index 0000000..c70507f
+--- /dev/null
++++ b/etc/kayobe/inventory/group_vars/gis/bmc
+@@ -0,0 +1,2 @@
++---
++redfish_username: admin
+diff --git a/etc/kayobe/inventory/groups b/etc/kayobe/inventory/groups
+index 1c48ddb..a5aa337 100644
+--- a/etc/kayobe/inventory/groups
++++ b/etc/kayobe/inventory/groups
+@@ -29,6 +29,7 @@ seed-hypervisor
+ 
+ [infra-vms]
+ # Empty group to provide declaration of infra-vms group.
++dnsvm
+ 
+ ###############################################################################
+ # Overcloud groups.
+@@ -118,3 +119,14 @@ ansible-control
+ mgmt-switches
+ ctl-switches
+ hs-switches
++
++###############################################################################
++# Site groups.
++
++[gpu]
++
++[compute:children]
++gpu
++
++[gpu:vars]
++gpu_vendor=nvidia
+diff --git a/etc/kayobe/kolla/config/cinder/ceph.conf b/etc/kayobe/kolla/config/cinder/ceph.conf
+new file mode 100644
+index 0000000..4adc83c
+--- /dev/null
++++ b/etc/kayobe/kolla/config/cinder/ceph.conf
+@@ -0,0 +1,2 @@
++[global]
++fsid = 00000000-0000-0000-0000-000000000000
+diff --git a/etc/kayobe/kolla/config/cinder/cinder-volume/ceph-ec.client.cinder.keyring b/etc/kayobe/kolla/config/cinder/cinder-volume/ceph-ec.client.cinder.keyring
+new file mode 120000
+index 0000000..5e0068e
+--- /dev/null
++++ b/etc/kayobe/kolla/config/cinder/cinder-volume/ceph-ec.client.cinder.keyring
+@@ -0,0 +1 @@
++ceph.client.cinder.keyring
+\ No newline at end of file
+diff --git a/etc/kayobe/kolla/config/cinder/cinder-volume/ceph.client.cinder.keyring b/etc/kayobe/kolla/config/cinder/cinder-volume/ceph.client.cinder.keyring
+new file mode 100644
+index 0000000..214df7e
+--- /dev/null
++++ b/etc/kayobe/kolla/config/cinder/cinder-volume/ceph.client.cinder.keyring
+@@ -0,0 +1,2 @@
++[client.cinder]
++key = secret
+diff --git a/etc/kayobe/kolla/config/neutron.conf b/etc/kayobe/kolla/config/neutron.conf
+new file mode 100644
+index 0000000..ffe6e86
+--- /dev/null
++++ b/etc/kayobe/kolla/config/neutron.conf
+@@ -0,0 +1,2 @@
++[DEFAULT]
++global_physnet_mtu = 9000
+diff --git a/etc/kayobe/kolla/config/nova.conf b/etc/kayobe/kolla/config/nova.conf
+index d1000be..d4acc3c 100644
+--- a/etc/kayobe/kolla/config/nova.conf
++++ b/etc/kayobe/kolla/config/nova.conf
+@@ -1,2 +1,10 @@
+ [libvirt]
+ hw_machine_type = x86_64=q35
++
++[DEFAULT]
++# Longer RPC timeouts, for slow switch drivers.
++rpc_response_timeout = 360
++
++[filter_scheduler]
++#enabled_filters = ComputeFilter,ImagePropertiesFilter
++enable_isolated_aggregate_filtering = True
+diff --git a/etc/kayobe/kolla/config/nova/ceph.conf b/etc/kayobe/kolla/config/nova/ceph.conf
+new file mode 120000
+index 0000000..bdc12d1
+--- /dev/null
++++ b/etc/kayobe/kolla/config/nova/ceph.conf
+@@ -0,0 +1 @@
++../cinder/ceph.conf
+\ No newline at end of file
+diff --git a/etc/kayobe/kolla/config/nova/nova-api.conf b/etc/kayobe/kolla/config/nova/nova-api.conf
+new file mode 120000
+index 0000000..32b6f5f
+--- /dev/null
++++ b/etc/kayobe/kolla/config/nova/nova-api.conf
+@@ -0,0 +1 @@
++../nova.conf
+\ No newline at end of file
+diff --git a/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf b/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf
+index 8393704..c919b06 100644
+--- a/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf
++++ b/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf
+@@ -2,3 +2,6 @@
+ [DEFAULT]
+ host = {{ kolla_nova_compute_ironic_host }}
+ {% endif %}
++
++[ironic]
++api_max_retries = 120
+diff --git a/etc/kayobe/kolla/globals.yml b/etc/kayobe/kolla/globals.yml
+index 8bb9b95..d759853 100644
+--- a/etc/kayobe/kolla/globals.yml
++++ b/etc/kayobe/kolla/globals.yml
+@@ -1,10 +1,24 @@
+ ---
+ # Add extra Kolla global configuration here.
+ 
++# Enable Redis.
++kolla_enable_redis: true
++
+ # Ceph manager exporter endpoints.
+ {% if groups['mgrs'] | default([]) | length > 0 %}
+ mgr_endpoints:
+ {% for host in groups['mgrs'] %}
+-  - "{{ host }}:9283"
++  - "{{ host }}:9284"
+ {% endfor %}
+ {% endif %}
++
++# Site exporter endpoints.
++site_endpoints:
++{% for host in groups['monitoring'] %}
++  - "{{ host }}:9100"
++{% endfor %}
++
++# Site template, not rendered.
++{% raw %}
++site_template: "{{ not_rendered }}"
++{% endraw %}
+diff --git a/etc/kayobe/overcloud-introspection-data/ctl1.json b/etc/kayobe/overcloud-introspection-data/ctl1.json
+new file mode 100644
+index 0000000..0967ef4
+--- /dev/null
++++ b/etc/kayobe/overcloud-introspection-data/ctl1.json
+@@ -0,0 +1 @@
++{}
+diff --git a/etc/kayobe/seed.yml b/etc/kayobe/seed.yml
+index 3c06a49..0678148 100644
+--- a/etc/kayobe/seed.yml
++++ b/etc/kayobe/seed.yml
+@@ -125,10 +125,13 @@
+ # Seed node firewalld configuration.
+ 
+ # Whether to install and enable firewalld.
+-#seed_firewalld_enabled:
++seed_firewalld_enabled: false
+ 
+ # A list of zones to create. Each item is a dict containing a 'zone' item.
+-#seed_firewalld_zones:
++#seed_firewalld_zones: "{{ site_firewalld_zones }}"
++seed_firewalld_zones:
++  - zone: internal
++  - zone: external
+ 
+ # A firewalld zone to set as the default. Default is unset, in which case the
+ # default zone will not be changed.
+@@ -166,3 +169,5 @@
+ ###############################################################################
+ # Dummy variable to allow Ansible to accept this file.
+ workaround_ansible_issue_8743: yes
++
++# Site: see ticket 42.
+diff --git a/etc/kayobe/site-tools.yml b/etc/kayobe/site-tools.yml
+new file mode 100644
+index 0000000..99efdb2
+--- /dev/null
++++ b/etc/kayobe/site-tools.yml
+@@ -0,0 +1,9 @@
++---
++# Tools installed on every host.
++site_tools_packages:
++  - htop
++  - tmux
++
++###############################################################################
++# Dummy variable to allow Ansible to accept this file.
++workaround_ansible_issue_8743: yes

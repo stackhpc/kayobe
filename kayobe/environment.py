@@ -27,6 +27,24 @@ def add_args(parser):
     """Add arguments required for managing Kayobe environments to a parser."""
     parser.add_argument("--source-config-path",
                         help="Kayobe configuration to import")
+    parser.add_argument("--baseline",
+                        help="git reference for the configuration this one "
+                             "is based on, e.g. a kayobe-config branch. "
+                             "Moves changes to the base configuration since "
+                             "the last commit in common with that reference "
+                             "into an environment that all "
+                             "site environments depend on. The environment "
+                             "is found from existing dependencies, or "
+                             "created. Can be run again at any time")
+    parser.add_argument("--shared-environment",
+                        help="with --baseline and more than one "
+                             "--environment, the environment they all depend "
+                             "on, to move the changes into. Default: one "
+                             "found from their dependencies, or a new one "
+                             "named after their common prefix")
+    parser.add_argument("--report-file",
+                        help="with --baseline, also write the report, and "
+                             "any differences shown, to this file")
 
 
 def create_kayobe_environment(parsed_args):

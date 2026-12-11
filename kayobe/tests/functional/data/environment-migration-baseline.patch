@@ -1,0 +1,33 @@
+diff --git a/etc/kayobe/kolla/config/nova.conf b/etc/kayobe/kolla/config/nova.conf
+new file mode 100644
+index 0000000..d1000be
+--- /dev/null
++++ b/etc/kayobe/kolla/config/nova.conf
+@@ -0,0 +1,2 @@
++[libvirt]
++hw_machine_type = x86_64=q35
+diff --git a/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf b/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf
+new file mode 100644
+index 0000000..8393704
+--- /dev/null
++++ b/etc/kayobe/kolla/config/nova/nova-compute-ironic.conf
+@@ -0,0 +1,4 @@
++{% if kolla_enable_ironic | bool %}
++[DEFAULT]
++host = {{ kolla_nova_compute_ironic_host }}
++{% endif %}
+diff --git a/etc/kayobe/kolla/globals.yml b/etc/kayobe/kolla/globals.yml
+index 794c5fe..8bb9b95 100644
+--- a/etc/kayobe/kolla/globals.yml
++++ b/etc/kayobe/kolla/globals.yml
+@@ -1,2 +1,10 @@
+ ---
+ # Add extra Kolla global configuration here.
++
++# Ceph manager exporter endpoints.
++{% if groups['mgrs'] | default([]) | length > 0 %}
++mgr_endpoints:
++{% for host in groups['mgrs'] %}
++  - "{{ host }}:9283"
++{% endfor %}
++{% endif %}

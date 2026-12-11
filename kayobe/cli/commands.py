@@ -24,6 +24,8 @@ from cliff.hooks import CommandHook
 
 from kayobe import ansible
 from kayobe import environment
+from kayobe import environment_migration
+from kayobe import exception
 from kayobe import kolla_ansible
 from kayobe import utils
 from kayobe import vault
@@ -2410,6 +2412,18 @@ class EnvironmentCreate(KayobeAnsibleMixin, VaultMixin, Command):
 
     def take_action(self, parsed_args):
         self.app.LOG.debug("Creating new Kayobe environment")
+        if parsed_args.baseline:
+            self._create_from_baseline(parsed_args)
+            return
+        for name, value in (("--shared-environment",
+                             parsed_args.shared_environment),
+                            ("--report-file", parsed_args.report_file)):
+            if value:
+                self.app.LOG.error("%s requires --baseline", name)
+                sys.exit(1)
+        if len(getattr(parsed_args, "environments", [])) > 1:
+            self.app.LOG.error("Only one environment can be created")
+            sys.exit(1)
         if not parsed_args.environment:
             self.app.LOG.error("An environment must be specified")
             sys.exit(1)
@@ -2428,3 +2442,50 @@ class EnvironmentCreate(KayobeAnsibleMixin, VaultMixin, Command):
             self.app.LOG.error("Failed to create environment %s: %s",
                                parsed_args.environment, repr(e))
             sys.exit(1)
+
+    def _create_from_baseline(self, parsed_args):
+        if parsed_args.source_config_path:
+            self.app.LOG.error("--baseline and --source-config-path cannot "
+                               "be used together")
+            sys.exit(1)
+        # Only environments given on the command line, not
+        # $KAYOBE_ENVIRONMENT, which names the active environment.
+        environments = getattr(parsed_args, "environments", [])
+        if not environments:
+            self.app.LOG.error("--baseline requires --environment, once for "
+                               "each site environment to get the moved "
+                               "configuration")
+            sys.exit(1)
+        # The vault password, if given, reads encrypted variables files.
+        env = dict(os.environ)
+        vault.update_environment(parsed_args, env)
+        try:
+            # With --diff, show the changes without making them.
+            report = environment_migration.create_from_baseline(
+                parsed_args.config_path, parsed_args.baseline,
+                shared_environment=parsed_args.shared_environment or None,
+                vault_password=env.get(vault.VAULT_PASSWORD_ENV),
+                site_environments=environments,
+                # Like Ansible's, both change nothing.
+                dry_run=parsed_args.diff or parsed_args.check)
+        except exception.Error as e:
+            self.app.LOG.error("Failed to create environment: %s", e)
+            sys.exit(1)
+        # Colour only for a terminal, and not with NO_COLOR set.
+        color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+        # Files kept in the base configuration need no attention, so are
+        # only listed with -v.
+        options = getattr(self.app, "options", None)
+        verbose = getattr(options, "verbose_level", 1) > 1
+        text = report.text(color=color, verbose=verbose)
+        if parsed_args.diff:
+            text = "".join(environment_migration.diff_line(line, color) +
+                           "\n" for line in report.diff.splitlines()) + \
+                "\n" + text
+        sys.stdout.write(text)
+        if parsed_args.report_file:
+            # Git output keeps undecodable bytes as surrogates.
+            with open(parsed_args.report_file, "w", encoding="utf-8",
+                      errors="surrogateescape") as f:
+                f.write((report.diff + "\n" if parsed_args.diff else "") +
+                        report.text())

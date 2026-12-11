@@ -1,0 +1,25 @@
+---
+features:
+  - |
+    Adds a ``--baseline`` option to ``kayobe environment create``. It creates
+    an environment from the changes a site has made to the base
+    configuration since a baseline git reference, such as the
+    ``kayobe-config`` branch it is based on. Only the variables, INI options
+    and inventory hosts, groups and group variables that the site added, or
+    changed where an environment can override them, are moved, with their
+    comments, along with the inventory files the site added, and the base
+    files are restored to the baseline. Site environments get the environment as their
+    first dependency, so the moved configuration keeps the precedence it had
+    in the base configuration. An existing shared environment is found from
+    the site environments' dependencies, or can be named with the new
+    ``--shared-environment`` option. The site environments are given with
+    ``--environment``, once for each. With one, the configuration moves into
+    it. ``--report-file`` writes the report to a file, and
+    ``--diff`` shows the changes the command would make, without making
+    them. The
+    command is idempotent, and can be
+    run again at any time to move further changes. Changes that cannot be
+    moved automatically are reported.
+    See :kayobe-doc:`Moving site changes out of the base configuration
+    <multiple-environments.html#moving-site-changes-out-of-the-base-configuration>`
+    for details.

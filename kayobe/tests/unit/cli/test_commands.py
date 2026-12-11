@@ -14,6 +14,7 @@
 
 import glob
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -22,6 +23,8 @@ import cliff.commandmanager
 
 from kayobe import ansible
 from kayobe.cli import commands
+from kayobe import environment_migration
+from kayobe import exception
 from kayobe import utils
 
 
@@ -37,6 +40,153 @@ class TestApp(cliff.app.App):
 class TestCase(unittest.TestCase):
 
     maxDiff = None
+
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline(self, mock_create):
+        # With one environment, the configuration moves into it.
+        mock_create.return_value.text.return_value = "report\n"
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--config-path", "/path/to/config",
+                                         "--baseline", "origin/master",
+                                         "--environment", "mycloud"])
+        result = command.run(parsed_args)
+        self.assertEqual(0, result)
+        expected_calls = [
+            mock.call("/path/to/config", "origin/master",
+                      shared_environment=None, vault_password=None,
+                      site_environments=["mycloud"], dry_run=False),
+        ]
+        self.assertListEqual(expected_calls, mock_create.call_args_list)
+        # Files kept in the base configuration are listed only with -v.
+        mock_create.return_value.text.assert_called_once_with(
+            color=False, verbose=False)
+
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_check(self, mock_create):
+        # --check changes nothing, like --diff.
+        mock_create.return_value.text.return_value = "report\n"
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--config-path", "/path/to/config",
+                                         "--baseline", "origin/master",
+                                         "--environment", "mycloud",
+                                         "--check"])
+        result = command.run(parsed_args)
+        self.assertEqual(0, result)
+        self.assertTrue(mock_create.call_args.kwargs["dry_run"])
+
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_with_name(self, mock_create):
+        mock_create.return_value.text.return_value = "report\n"
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--config-path", "/path/to/config",
+                                         "--baseline", "origin/master",
+                                         "--environment", "mycloud",
+                                         "--shared-environment", "common"])
+        result = command.run(parsed_args)
+        self.assertEqual(0, result)
+        expected_calls = [
+            mock.call("/path/to/config", "origin/master",
+                      shared_environment="common", vault_password=None,
+                      site_environments=["mycloud"], dry_run=False),
+        ]
+        self.assertListEqual(expected_calls, mock_create.call_args_list)
+
+    @mock.patch.dict(os.environ, {"KAYOBE_ENVIRONMENT": "prod"})
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_ignores_env_var(self, mock_create):
+        # --baseline needs --environment: $KAYOBE_ENVIRONMENT, the active
+        # environment, does not count.
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--config-path", "/path/to/config",
+                                         "--baseline", "origin/master"])
+        self.assertRaises(SystemExit, command.run, parsed_args)
+        self.assertEqual([], mock_create.call_args_list)
+
+    @mock.patch.dict(os.environ, {"KAYOBE_ENVIRONMENT": ""})
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_empty_env_var(self, mock_create):
+        # --baseline needs --environment: $KAYOBE_ENVIRONMENT, the active
+        # environment, does not count.
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--config-path", "/path/to/config",
+                                         "--baseline", "origin/master"])
+        self.assertRaises(SystemExit, command.run, parsed_args)
+        self.assertEqual([], mock_create.call_args_list)
+
+    @mock.patch.dict(os.environ, {"KAYOBE_ENVIRONMENT": "common"})
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_with_environment(self, mock_create):
+        # With --baseline, --environment names the site environments, and
+        # may be given more than once.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        report_path = os.path.join(tmp.name, "report.txt")
+        mock_create.return_value.text.return_value = "Moved: x\n"
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--config-path", "/path/to/config",
+                                         "--baseline", "origin/master",
+                                         "--environment", "site-prod",
+                                         "--environment", "site-staging",
+                                         "--report-file", report_path])
+        result = command.run(parsed_args)
+        self.assertEqual(0, result)
+        expected_calls = [
+            mock.call("/path/to/config", "origin/master",
+                      shared_environment=None, vault_password=None,
+                      site_environments=["site-prod", "site-staging"],
+                      dry_run=False)]
+        self.assertEqual(expected_calls, mock_create.call_args_list)
+        with open(report_path) as f:
+            self.assertEqual("Moved: x\n", f.read())
+
+    def test_environment_create_two_environments(self):
+        # Without --baseline, only one environment can be created.
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--environment", "a",
+                                         "--environment", "b"])
+        self.assertRaises(SystemExit, command.run, parsed_args)
+
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_shared_without_baseline(self, mock_create):
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--environment", "prod",
+                                         "--shared-environment", "common"])
+        self.assertRaises(SystemExit, command.run, parsed_args)
+        self.assertEqual([], mock_create.call_args_list)
+
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_and_source(self, mock_create):
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--baseline", "origin/master",
+                                         "--source-config-path", "/source"])
+        self.assertRaises(SystemExit, command.run, parsed_args)
+        self.assertEqual([], mock_create.call_args_list)
+
+    @mock.patch.object(environment_migration, "create_from_baseline",
+                       autospec=True)
+    def test_environment_create_baseline_error(self, mock_create):
+        mock_create.side_effect = exception.Error("failed")
+        command = commands.EnvironmentCreate(TestApp(), [])
+        parser = command.get_parser("test")
+        parsed_args = parser.parse_args(["--baseline", "origin/master"])
+        self.assertRaises(SystemExit, command.run, parsed_args)
 
     @mock.patch.dict(os.environ, {}, clear=True)
     def test_control_host_bootstrap_install_only_default_false(self):
