@@ -306,6 +306,18 @@
       container_engine: podman
 
 - job:
+    name: kayobe-seed-ubuntu-resolute
+    parent: kayobe-seed-base
+    nodeset: kayobe-ubuntu-resolute-16GB
+
+- job:
+    name: kayobe-seed-ubuntu-resolute-podman
+    parent: kayobe-seed-base
+    nodeset: kayobe-ubuntu-resolute-16GB
+    vars:
+      container_engine: podman
+
+- job:
     name: kayobe-seed-images-base
     parent: kayobe-seed-base
     description: |
@@ -347,6 +359,21 @@
       container_engine: podman
 
 - job:
+    name: kayobe-seed-images-ubuntu-resolute
+    parent: kayobe-seed-images-base
+    nodeset: kayobe-ubuntu-resolute-16GB
+    vars:
+      seed_container_image_regex: "^base"
+      kayobe_control_host_become: false
+
+- job:
+    name: kayobe-seed-images-ubuntu-resolute-podman
+    parent: kayobe-seed-images-base
+    nodeset: kayobe-ubuntu-resolute-16GB
+    vars:
+      container_engine: podman
+
+- job:
     name: kayobe-overcloud-host-configure-base
     parent: kayobe-overcloud-base
     description: |
@@ -372,6 +399,14 @@
     name: kayobe-overcloud-host-configure-ubuntu-noble
     parent: kayobe-overcloud-host-configure-base
     nodeset: kayobe-ubuntu-noble
+    vars:
+      fail2ban_enabled: true
+      deploy_custom_container: true
+
+- job:
+    name: kayobe-overcloud-host-configure-ubuntu-resolute
+    parent: kayobe-overcloud-host-configure-base
+    nodeset: kayobe-ubuntu-resolute
     vars:
       fail2ban_enabled: true
       deploy_custom_container: true
@@ -433,6 +468,13 @@
       kayobe_control_host_become: false
 
 - job:
+    name: kayobe-seed-vm-ubuntu-resolute
+    parent: kayobe-seed-vm-base
+    nodeset: kayobe-ubuntu-resolute
+    vars:
+      kayobe_control_host_become: false
+
+- job:
     name: kayobe-seed-vm-rocky10-cloud-image
     parent: kayobe-seed-vm-base
     nodeset: kayobe-rocky10
@@ -443,6 +485,13 @@
     name: kayobe-seed-vm-ubuntu-noble-cloud-image
     parent: kayobe-seed-vm-base
     nodeset: kayobe-ubuntu-noble
+    vars:
+      seed_vm_use_cirros: false
+
+- job:
+    name: kayobe-seed-vm-ubuntu-resolute-cloud-image
+    parent: kayobe-seed-vm-base
+    nodeset: kayobe-ubuntu-resolute
     vars:
       seed_vm_use_cirros: false
 
@@ -465,6 +514,11 @@
     name: kayobe-seed-vm-ubuntu-noble-q35
     parent: kayobe-seed-vm-q35-base
     nodeset: kayobe-ubuntu-noble
+
+- job:
+    name: kayobe-seed-vm-ubuntu-resolute-q35
+    parent: kayobe-seed-vm-q35-base
+    nodeset: kayobe-ubuntu-resolute
 
 - job:
     name: kayobe-infra-vm-base
@@ -501,5 +555,12 @@
     name: kayobe-infra-vm-ubuntu-noble-cloud-image
     parent: kayobe-infra-vm-base
     nodeset: kayobe-ubuntu-noble
+    vars:
+      infra_vm_use_cirros: false
+
+- job:
+    name: kayobe-infra-vm-ubuntu-resolute-cloud-image
+    parent: kayobe-infra-vm-base
+    nodeset: kayobe-ubuntu-resolute
     vars:
       infra_vm_use_cirros: false

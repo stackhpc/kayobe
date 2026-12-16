@@ -17,6 +17,7 @@ control host:
 
 - Rocky Linux 10 (since Flamingo 19.0.0 release)
 - Ubuntu Noble 24.04 (since Dalmatian 17.0.0 release)
+- Ubuntu Resolute 26.04 (since Indri 22.0.0 release)
 
 See the :doc:`support matrix <support-matrix>` for details of supported
 Operating Systems for other hosts.

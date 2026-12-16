@@ -57,7 +57,8 @@
 #os_family:
 
 # OS release. Valid options are "10" when os_distribution is "rocky", or
-# "noble" when os_distribution is "ubuntu".
+# "noble" and "resolute" (with "resolute" being the default) when
+# os_distribution is "ubuntu".
 #os_release:
 
 ###############################################################################

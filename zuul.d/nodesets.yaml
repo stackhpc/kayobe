@@ -22,3 +22,15 @@
     nodes:
       - name: primary
         label: ubuntu-noble-16GB
+
+- nodeset:
+    name: kayobe-ubuntu-resolute
+    nodes:
+      - name: primary
+        label: ubuntu-resolute
+
+- nodeset:
+    name: kayobe-ubuntu-noble-16GB
+    nodes:
+      - name: primary
+        label: ubuntu-resolute-16GB

@@ -1,0 +1,10 @@
+---
+features:
+  - |
+    Add support for Ubuntu Resolute 26.04 for host and Kolla services
+    including; ``seed``, ``seed-hypervisor``, ``infra-vm`` and ``overcloud``
+    hosts.
+upgrade:
+  - |
+    The default Ubuntu version is now Ubuntu Resolute; to continue using
+    Ubuntu Noble 24.04 please set ``os_release`` to ``resolute``.

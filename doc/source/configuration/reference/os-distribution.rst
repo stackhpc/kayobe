@@ -16,7 +16,9 @@ set the OS distribution to use.  It may be set to either ``rocky`` or
 The ``os_release`` variable in ``etc/kayobe/globals.yml`` can be used to set
 the release of the OS. When ``os_distribution`` is set to ``rocky`` it may be
 set to ``10``, and this is its default value. When ``os_distribution`` is set
-to ``ubuntu`` it may be set to ``noble``, and this is its default value.
+to ``ubuntu`` it may be set to ``resolute``, and this is its default value.
+Alternatively when ``os_distribution`` is set to ``ubuntu``; ``os_release``
+may be set to ``noble``.
 
 The ``os_family_map`` variable in ``etc/kayobe/globals.yml`` maps
 ``os_distribution`` values to OS families. The default mapping is:
