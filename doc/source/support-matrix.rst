@@ -11,6 +11,7 @@ Kayobe supports the following host Operating Systems (OS):
 
 * Rocky Linux 10 (since Flamingo 19.0.0 release)
 * Ubuntu Noble 24.04 (since Dalmatian 17.0.0 release)
+* Ubuntu Resolute 26.04 (since Indri 22.0.0 release)
 
 .. note::
 

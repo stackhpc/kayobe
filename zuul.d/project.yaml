@@ -19,15 +19,21 @@
         - kayobe-ansible-control-host-configure-rocky10-podman
         - kayobe-ansible-control-host-configure-ubuntu-noble
         - kayobe-ansible-control-host-configure-ubuntu-noble-podman
+        - kayobe-ansible-control-host-configure-ubuntu-resolute
+        - kayobe-ansible-control-host-configure-ubuntu-resolute-podman
         - kayobe-infra-vm-rocky10
         - kayobe-infra-vm-ubuntu-noble
+        - kayobe-infra-vm-ubuntu-resolute
         - kayobe-overcloud-host-configure-rocky10
         - kayobe-overcloud-host-configure-ubuntu-noble
+        - kayobe-overcloud-host-configure-ubuntu-resolute
         - kayobe-overcloud-rocky10
         - kayobe-overcloud-rocky10-podman
         - kayobe-overcloud-tls-rocky10
         - kayobe-overcloud-ubuntu-noble
         - kayobe-overcloud-ubuntu-noble-podman
+        - kayobe-overcloud-ubuntu-resolute
+        - kayobe-overcloud-ubuntu-resolute-podman
         - kayobe-overcloud-upgrade-rocky10
         - kayobe-overcloud-upgrade-slurp-rocky10
         - kayobe-overcloud-upgrade-slurp-ubuntu-noble
@@ -36,12 +42,15 @@
         - kayobe-seed-rocky10-podman
         - kayobe-seed-ubuntu-noble
         - kayobe-seed-ubuntu-noble-podman
+        - kayobe-seed-ubuntu-resolute
+        - kayobe-seed-ubuntu-resolute-podman
         - kayobe-seed-upgrade-rocky10
         - kayobe-seed-upgrade-slurp-rocky10
         - kayobe-seed-upgrade-slurp-ubuntu-noble
         - kayobe-seed-upgrade-ubuntu-noble
         - kayobe-seed-vm-rocky10
         - kayobe-seed-vm-ubuntu-noble
+        - kayobe-seed-vm-ubuntu-resolute
     gate:
       jobs:
         - openstack-tox-py311:
@@ -52,15 +61,20 @@
         - kayobe-tox-molecule
         - kayobe-ansible-control-host-configure-rocky10
         - kayobe-ansible-control-host-configure-ubuntu-noble
+        - kayobe-ansible-control-host-configure-ubuntu-resolute
         - kayobe-infra-vm-rocky10
         - kayobe-infra-vm-ubuntu-noble
+        - kayobe-infra-vm-ubuntu-resolute
         - kayobe-overcloud-host-configure-rocky10
         - kayobe-overcloud-host-configure-ubuntu-noble
+        - kayobe-overcloud-host-configure-ubuntu-resolute
         - kayobe-overcloud-rocky10
         - kayobe-overcloud-rocky10-podman
         - kayobe-overcloud-tls-rocky10
         - kayobe-overcloud-ubuntu-noble
         - kayobe-overcloud-ubuntu-noble-podman
+        - kayobe-overcloud-ubuntu-resolute
+        - kayobe-overcloud-ubuntu-resolute-podman
         - kayobe-overcloud-upgrade-rocky10
         - kayobe-overcloud-upgrade-slurp-rocky10
         - kayobe-overcloud-upgrade-slurp-ubuntu-noble
@@ -69,22 +83,30 @@
         - kayobe-seed-rocky10-podman
         - kayobe-seed-ubuntu-noble
         - kayobe-seed-ubuntu-noble-podman
+        - kayobe-seed-ubuntu-resolute
+        - kayobe-seed-ubuntu-resolute-podman
         - kayobe-seed-upgrade-rocky10
         - kayobe-seed-upgrade-slurp-rocky10
         - kayobe-seed-upgrade-slurp-ubuntu-noble
         - kayobe-seed-upgrade-ubuntu-noble
         - kayobe-seed-vm-rocky10
         - kayobe-seed-vm-ubuntu-noble
+        - kayobe-seed-vm-ubuntu-resolute
 
     experimental:
       jobs:
         - kayobe-infra-vm-rocky10-cloud-image
         - kayobe-infra-vm-ubuntu-noble-cloud-image
+        - kayobe-infra-vm-ubuntu-resolute-cloud-image
         - kayobe-seed-images-rocky10
         - kayobe-seed-images-rocky10-podman
         - kayobe-seed-images-ubuntu-noble
         - kayobe-seed-images-ubuntu-noble-podman
+        - kayobe-seed-images-ubuntu-resolute
+        - kayobe-seed-images-ubuntu-resolute-podman
         - kayobe-seed-vm-rocky10-cloud-image
         - kayobe-seed-vm-rocky10-q35
         - kayobe-seed-vm-ubuntu-noble-cloud-image
         - kayobe-seed-vm-ubuntu-noble-q35
+        - kayobe-seed-vm-ubuntu-resolute-cloud-image
+        - kayobe-seed-vm-ubuntu-resolute-q35

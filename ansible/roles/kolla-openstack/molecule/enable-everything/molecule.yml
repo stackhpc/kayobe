@@ -8,8 +8,8 @@ driver:
 lint: |
   yamllint .
 platforms:
-  - name: ubuntu-noble
-    image: quay.io/opendevmirror/ubuntu:24.04
+  - name: ubuntu-resolute
+    image: quay.io/opendevmirror/ubuntu:26.04
     network_mode: host
 provisioner:
   name: ansible

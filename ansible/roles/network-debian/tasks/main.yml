@@ -4,14 +4,37 @@
   when: resolv_is_managed | bool
   become: True
 
+- name: Ensure iproute2 routing tables directory exists
+  become: true
+  file:
+    path: /etc/iproute2/rt_tables.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Ensure IP routing tables are defined for iproute2
   become: true
   blockinfile:
-    dest: /etc/iproute2/rt_tables
+    dest: /etc/iproute2/rt_tables.d/kayobe.conf
+    create: true
     block: |
       {% for table in network_route_tables %}
       {{ table.id }} {{ table.name }}
       {% endfor %}
+
+- name: Check whether legacy iproute2 routing tables file exists
+  become: true
+  stat:
+    path: /etc/iproute2/rt_tables
+  register: legacy_rt_tables
+
+- name: Remove Kayobe block from legacy iproute2 routing tables file
+  become: true
+  blockinfile:
+    path: /etc/iproute2/rt_tables
+    state: absent
+  when: legacy_rt_tables.stat.exists
 
 - name: Remove netplan.io packages
   become: true

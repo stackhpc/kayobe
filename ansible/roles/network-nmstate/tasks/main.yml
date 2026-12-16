@@ -8,7 +8,7 @@
       {{ ansible_facts.distribution_version }}. nmstate requires system packages
       (nmstate, python3-libnmstate) which are not available in {{ ansible_facts.distribution }}
       repositories. The nmstate engine is only supported on Rocky Linux.
-      For Ubuntu Noble, use the default network engine (network_engine: default)
+      For Ubuntu Noble or Resolute, use the default network engine (network_engine: default)
       which provides robust networking via systemd-networkd.
 
 - name: Include nmstate role variables

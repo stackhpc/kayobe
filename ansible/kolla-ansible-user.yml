@@ -49,10 +49,11 @@
 
         - name: Ensure the Kolla Ansible user has passwordless sudo
           copy:
-            content: "{{ kolla_ansible_user }} ALL=(ALL) NOPASSWD: ALL"
             dest: "/etc/sudoers.d/kolla-ansible-users"
             mode: 0640
             validate: /usr/sbin/visudo -csf %s
+            content: |
+              {{ kayobe_ansible_user }} ALL=(ALL) NOPASSWD: ALL
           become: True
       when:
         - inventory_hostname in query('inventory_hostnames', hosts_in_kolla_inventory)

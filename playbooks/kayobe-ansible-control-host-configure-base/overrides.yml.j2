@@ -178,6 +178,19 @@ apt_keys:
   - url: https://packages.treasuredata.com/GPG-KEY-td-agent
     filename: td-agent.asc
 apt_repositories:
+{% if ansible_facts.distribution_release == "resolute" %}
+  # Ubuntu resolute repositories.
+  - url: "http://{{ nodepool_mirror_host }}/ubuntu/"
+    suites: resolute resolute-updates
+    components: main universe
+  - url: "http://{{ nodepool_mirror_host }}/ubuntu/"
+    suites: resolute-security
+    components: main universe
+  # Treasuredata repository.
+  - url: https://packages.treasuredata.com/lts/6/ubuntu/resolute
+    components: contrib
+    signed_by: td-agent.asc
+{% else %}
   # Ubuntu noble repositories.
   - url: "http://{{ zuul_site_mirror_fqdn }}/ubuntu/"
     suites: noble noble-updates
@@ -189,6 +202,7 @@ apt_repositories:
   - url: https://packages.treasuredata.com/lts/5/ubuntu/noble
     components: contrib
     signed_by: td-agent.asc
+{% endif %}
 apt_preferences:
   - content: |
       Package: fake-package

@@ -68,7 +68,7 @@ kolla_base_distro: "{{ os_distribution }}"
 kolla_base_distro_version_default_map: {
   "debian": "bookworm",
   "rocky": "10",
-  "ubuntu": "noble",
+  "ubuntu": "resolute",
 }
 
 # Kolla base container image distribution version.

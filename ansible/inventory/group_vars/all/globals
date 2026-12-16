@@ -66,10 +66,11 @@ os_family_map:
 os_family: "{{ os_family_map[os_distribution | lower] }}"
 
 # OS release. Valid options are "10" when os_distribution is "rocky", or
-# "noble" when os_distribution is "ubuntu".
+# "noble" and "resolute" (with "resolute" being the default) when
+# os_distribution is "ubuntu".
 os_release: >-
   {{ '10' if os_distribution == 'rocky'
-  else 'noble' }}
+  else 'resolute' }}
 
 ###############################################################################
 # Ansible configuration.

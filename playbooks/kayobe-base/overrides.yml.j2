@@ -9,3 +9,8 @@ nc_skip_external_net: true
 # Install Kolla Ansible's core collections using the Galaxy server list, which
 # prefers the OpenDev Galaxy mirror.
 kolla_ansible_core_requirements_yml: "/tmp/kolla-ansible-requirements-core.yml"
+
+# Use ubuntu 24.04 on noble nodesets.
+{% if ansible_facts.distribution_release == "noble" %}
+os_release: noble
+{% endif %}

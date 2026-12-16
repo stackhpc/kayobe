@@ -142,7 +142,7 @@ Set the engine in ``${KAYOBE_CONFIG_PATH}/globals.yml``:
 .. note::
 
    The nmstate engine is only supported on Rocky Linux.
-   For Ubuntu Noble, use the ``default`` engine (default).
+   For Ubuntu Noble or Resolute, use the ``default`` engine (default).
 
 .. note::
 
@@ -259,9 +259,9 @@ Prerequisites
 
 The nmstate engine is **only supported on Rocky Linux**.
 
-Ubuntu Noble is **not supported** because the required system packages
+Ubuntu Noble and Resolute are **not supported** because the required system packages
 (nmstate, python3-libnmstate) are not available in Ubuntu repositories.
-For Ubuntu Noble, use the ``default`` network engine which provides
+For Ubuntu Noble or Resolute, use the ``default`` network engine which provides
 robust networking configuration via systemd-networkd.
 
 **Dependencies:**
