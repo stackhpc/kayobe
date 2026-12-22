@@ -81,8 +81,10 @@ kolla_container_engine: "{{ container_engine }}"
 # Docker namespace to use for Kolla images.
 kolla_docker_namespace: "openstack.kolla"
 
-# Url of docker registry to use for Kolla images.
-kolla_docker_registry: "{{ podman_registry if container_engine == 'podman' else docker_registry }}"
+# URL of docker registry to use for Kolla images. Default is the value of
+# 'podman_registry' if 'container_engine' is set to podman, otherwise
+# 'docker_registry'. If that is not set, the default is 'quay.io'.
+kolla_docker_registry: "{{ (podman_registry if container_engine == 'podman' else docker_registry) or 'quay.io' }}"
 
 # Username to use to access a docker registry.
 kolla_docker_registry_username:

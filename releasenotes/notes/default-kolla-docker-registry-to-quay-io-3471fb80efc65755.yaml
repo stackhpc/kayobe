@@ -1,0 +1,19 @@
+---
+upgrade:
+  - |
+    The default value of ``kolla_docker_registry`` is now ``quay.io`` when
+    neither ``docker_registry`` nor ``podman_registry`` (depending on the value
+    of ``container_engine``) is set. The names of the images deployed by Kolla
+    Ansible do not change, since it already used ``quay.io`` by default.
+    However, images built using ``kayobe seed container image build`` and
+    ``kayobe overcloud container image build`` are now named
+    ``quay.io/openstack.kolla/<image>`` rather than
+    ``openstack.kolla/<image>``. If ``kolla_docker_registry_username`` and
+    ``kolla_docker_registry_password`` are set without setting a registry,
+    Kayobe now logs in to ``quay.io`` rather than Docker Hub.
+fixes:
+  - |
+    Fixes an issue where locally built container images were not used when
+    deploying services if no registry was configured. The images were built
+    without a registry in their name, while Kolla Ansible expected images from
+    ``quay.io``, and pulled them instead.

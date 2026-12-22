@@ -86,7 +86,11 @@ affect :ref:`Kolla Ansible configuration <configuration-kolla-ansible-global>`.
 ``kolla_docker_registry``
     URL of docker registry to use for Kolla images. Default is to use the value
     of ``docker_registry`` or ``podman_registry``, depending on the value of
-    ``container_engine`` (see :ref:`configuration-hosts-container-engine`).
+    ``container_engine`` (see :ref:`configuration-hosts-container-engine`). If
+    that is not set, the default is ``quay.io``. This matches the default
+    registry used by Kolla Ansible, so that locally built images are used when
+    deploying services. To push images, set this to a registry that you have
+    permission to push to.
 ``kolla_docker_registry_username``
     Username to use to access a docker registry. Default is not set, in which
     case the registry will be used without authentication.

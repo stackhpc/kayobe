@@ -198,8 +198,10 @@ accessed.
     Kolla base container image distribution version. Default is dependent on
     ``kolla_base_distro``.
 ``kolla_docker_registry``
-    URL of docker registry to use for Kolla images. Default is not set, in
-    which case Quay.io will be used.
+    URL of docker registry to use for Kolla images. Default is to use the value
+    of ``docker_registry`` or ``podman_registry``, depending on the value of
+    ``container_engine`` (see :ref:`configuration-hosts-container-engine`). If
+    that is not set, the default is ``quay.io``.
 ``kolla_docker_namespace``
     Docker namespace to use for Kolla images. Default is ``kolla``.
 ``kolla_docker_registry_username``

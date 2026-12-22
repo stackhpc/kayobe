@@ -19,10 +19,6 @@ docker_registry_mirrors:
 # Kolla is installed on the container image builder by the Kayobe Ansible
 # user, so use a copy of the source checkout that it can read.
 kolla_source_url: "{{ ci_kolla_build_src_dir ~ '/' ~ zuul.projects['opendev.org/openstack/kolla'].src_dir }}"
-
-# Build images with the same name as the published images that Kolla Ansible
-# deploys by default, so that it uses the local images rather than pulling.
-kolla_docker_registry: "quay.io"
 {% for project in ci_kolla_build_seed_source_projects %}
 
 # Build the bifrost image from a local copy of the change under test.
