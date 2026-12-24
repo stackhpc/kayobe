@@ -1,0 +1,15 @@
+---
+
+- name: Swap coreutils-from-uutils for coreutils-from-gnu
+  ansible.builtin.import_tasks: coreutils.yml
+  when:
+    - os_distribution == 'ubuntu'
+    - os_release == 'resolute'
+    - not ubuntu_enable_uutils
+
+- name: Swap sudo-rs for sudo
+  ansible.builtin.import_tasks: sudo.yml
+  when:
+    - os_distribution == 'ubuntu'
+    - os_release == 'resolute'
+    - not ubuntu_enable_sudo_rs

@@ -1,0 +1,8 @@
+---
+
+- name: Swap sudo-rs for sudo.ws
+  community.general.alternatives:
+    name: sudo
+    path: /usr/bin/sudo.ws
+    state: selected
+  become: true

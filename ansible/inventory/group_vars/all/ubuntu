@@ -1,0 +1,11 @@
+---
+###############################################################################
+# Ubuntu configuration.
+
+# Whether to enable the Rust-based uutils coreutils implementation instead of
+# the GNU coreutils in Ubuntu 26.04 onwards. Default is false.
+ubuntu_enable_uutils: false
+
+# Whether to enable the Rust-based sudo-rs instead of sudo.ws in Ubuntu 26.04
+# onwards. Default is false.
+ubuntu_enable_sudo_rs: false

@@ -1,0 +1,24 @@
+---
+
+- name: Refresh apt mirrors
+  ansible.builtin.apt:
+    update_cache: true
+  become: true
+
+# NOTE(hollie): apt module does not support removing essential packages
+- name: Swap coreutils-from-uutils for coreutils-from-gnu
+  ansible.builtin.command:
+    argv:
+      - apt-get
+      - install
+      - -y
+      - --allow-remove-essential
+      - coreutils-from-gnu
+      - coreutils-from-uutils-
+  become: true
+
+- name: Prevent coreutils-from-gnu from being removed
+  ansible.builtin.dpkg_selections:
+    name: coreutils-from-gnu
+    selection: hold
+  become: true

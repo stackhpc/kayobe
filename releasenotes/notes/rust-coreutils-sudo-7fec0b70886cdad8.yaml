@@ -1,0 +1,9 @@
+---
+features:
+  - |
+    Add a role which swaps the Rust-based uutils and sudo-rs (default for
+    Ubuntu 26.04 onwards) for the legacy GNU coreutils and sudo.ws by default.
+upgrade:
+  - |
+    Operators that wish to use the Ubuntu-standard tools should set:
+    ``ubuntu_enable_sudo_rs: true`` and ``ubuntu_enable_uutils: true``
