@@ -1,0 +1,116 @@
+---
+collections:
+  - name: alliedtelesis.awplus
+    source: https://github.com/alliedtelesis/ansible_awplus
+    type: git
+    version: v1.3.0
+  - name: openstack.kolla
+    source: https://opendev.org/openstack/ansible-collection-kolla
+    type: git
+    version: master
+  - name: cisco.nxos
+    source: https://github.com/ansible-collections/cisco.nxos
+    type: git
+    version: v13.0.0
+  - name: community.docker
+    source: https://github.com/ansible-collections/community.docker
+    type: git
+    version: 5.4.0
+  - name: community.network
+    source: https://github.com/ansible-collections/community.network
+    type: git
+    version: 5.1.0
+  - name: dellemc.enterprise_sonic
+    source: https://github.com/ansible-collections/dellemc.enterprise_sonic
+    type: git
+    version: 4.1.0
+  - name: dellemc.openmanage
+    source: https://github.com/dell/dellemc-openmanage-ansible-modules
+    type: git
+    version: v11.0.1
+  - name: dellemc.os6
+    source: https://github.com/ansible-collections/dellemc.os6
+    type: git
+    version: v1.0.7
+  - name: dellemc.os9
+    source: https://github.com/ansible-collections/dellemc.os9
+    type: git
+    version: v1.0.4
+  - name: dellemc.os10
+    source: https://github.com/ansible-collections/dellemc.os10
+    type: git
+    version: v1.2.7
+  - name: junipernetworks.junos
+    source: https://github.com/Juniper/ansible-junos-stdlib/archive/refs/tags/v11.1.1.tar.gz
+    type: url
+  - name: nvidia.nvue
+    source: https://gitlab.com/nvidia-networking/systems-engineering/nvue
+    type: git
+    version: 1.2.9
+  - name: openstack.cloud
+    source: https://opendev.org/openstack/ansible-collections-openstack
+    type: git
+    version: '>=2.7.0,<3'
+  - name: stackhpc.linux
+    source: https://github.com/stackhpc/ansible-collection-linux
+    type: git
+    version: v1.6.4
+  - name: stackhpc.network
+    source: https://github.com/stackhpc/ansible-collection-network
+    type: git
+    version: 1.0.0
+  - name: stackhpc.openstack
+    source: https://github.com/stackhpc/ansible-collection-openstack
+    type: git
+    version: 0.14.1
+
+roles:
+  - name: ahuffman.resolv
+    src: https://github.com/ahuffman/ansible-resolv
+    version: 1.3.2
+  - name: giovtorres.tuned
+    src: https://github.com/giovtorres/ansible-role-tuned
+    version: 2.0.2
+  - name: jriguera.configdrive
+    src: https://github.com/jriguera/ansible-role-configdrive
+    # There are no versioned releases of this role.
+    version: ebf31eee91056a8fcc71a304ff50b014909cf4ca
+  - name: MichaelRigart.interfaces
+    src: https://github.com/michaelrigart/ansible-role-interfaces
+    version: v1.18.0
+  - name: mrlesmithjr.chrony
+    src: https://github.com/mrlesmithjr/ansible-chrony
+    version: v0.2.0
+  - name: mrlesmithjr.manage_lvm
+    src: https://github.com/mrlesmithjr/ansible-manage-lvm
+    version: v0.2.13
+  - name: mrlesmithjr.mdadm
+    src: https://github.com/mrlesmithjr/ansible-mdadm
+    version: v0.1.9
+  - name: robertdebock.fail2ban
+    src: https://github.com/robertdebock/ansible-role-fail2ban
+    version: 5.0.7
+  - name: singleplatform-eng.users
+    src: https://github.com/singleplatform-eng/ansible-users
+    version: v1.2.6
+  - name: stackhpc.drac
+    src: https://github.com/stackhpc/drac
+    version: 1.1.6
+  - name: stackhpc.drac-facts
+    src: https://github.com/stackhpc/drac-facts
+    version: v1.0.1
+  - name: stackhpc.libvirt-host
+    src: https://github.com/stackhpc/ansible-role-libvirt-host
+    version: v1.15.1
+  - name: stackhpc.libvirt-vm
+    src: https://github.com/stackhpc/ansible-role-libvirt-vm
+    version: v1.17.4
+  - name: stackhpc.luks
+    src: https://github.com/stackhpc/ansible-role-luks
+    version: 0.4.4
+  - name: stackhpc.os-ironic-state
+    src: https://github.com/stackhpc/ansible-role-os-ironic-state
+    version: v1.3.1
+  - name: stackhpc.timezone
+    src: https://github.com/stackhpc/ansible-timezone
+    version: 1.2.2
