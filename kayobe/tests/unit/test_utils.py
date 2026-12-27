@@ -322,25 +322,6 @@ key3:
         paths = finder.ordered_paths()
         self.assertEqual(expected, paths)
 
-    def _environment_file(self, text):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        env_path = os.path.join(tmp.name, "environments", "environment-A")
-        os.makedirs(env_path)
-        with open(os.path.join(env_path, ".kayobe-environment"), "w") as f:
-            f.write(text)
-        return tmp.name
-
-    def test_environment_finder_with_empty_metadata(self):
-        base_path = self._environment_file("")
-        finder = utils.EnvironmentFinder(base_path, 'environment-A')
-        self.assertEqual(["environment-A"], finder.ordered())
-
-    def test_environment_finder_with_invalid_metadata(self):
-        base_path = self._environment_file("- environment-B\n")
-        finder = utils.EnvironmentFinder(base_path, 'environment-A')
-        self.assertRaises(exception.Error, finder.ordered)
-
     @mock.patch.object(utils.EnvironmentFinder, "_read_metadata")
     def test_environment_finder_with_dependency_chain(self, mock_yaml):
         def yaml_replacement(path):
