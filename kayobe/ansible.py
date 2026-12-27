@@ -81,7 +81,8 @@ def add_args(parser):
     parser.add_argument("-sh", "--skip-hooks", action="store", default=None,
                         help="disables hooks. Specify a pattern to skip "
                              "specific playbooks. \"all\" skips all playbooks")
-
+    parser.add_argument("--use-source-requirements", action='store_true',
+                        help="use git source requirements")
 
 def add_inventory_args(parser):
     """Add arguments required for running Ansible playbooks to a parser."""
@@ -660,7 +661,10 @@ def install_galaxy_roles(parsed_args, force=False):
     """
     env = _get_galaxy_environment(parsed_args)
     LOG.info("Installing galaxy role dependencies from kayobe")
-    requirements = utils.get_data_files_path("requirements.yml")
+    if parsed_args.use_source_requirements:
+        requirements = utils.get_data_files_path("requirements-git.yml")
+    else:
+        requirements = utils.get_data_files_path("requirements.yml")
     roles_destination = utils.get_data_files_path('ansible', 'roles')
     utils.galaxy_role_install(requirements, roles_destination, force=force,
                               env=env)
@@ -701,7 +705,10 @@ def install_galaxy_collections(parsed_args, force=False):
     """
     env = _get_galaxy_environment(parsed_args)
     LOG.info("Installing galaxy collection dependencies from kayobe")
-    requirements = utils.get_data_files_path("requirements.yml")
+    if parsed_args.use_source_requirements:
+        requirements = utils.get_data_files_path("requirements-git.yml")
+    else:
+        requirements = utils.get_data_files_path("requirements.yml")
     collections_destination = utils.get_data_files_path('ansible',
                                                         'collections')
     utils.galaxy_collection_install(requirements, collections_destination,
