@@ -291,7 +291,7 @@ class ControlHostBootstrap(KayobeAnsibleMixin, KollaAnsibleMixin, VaultMixin,
         install_group.add_argument(
             "--use-source-requirements",
             action='store_true',
-            help=("use git source requirements")
+            help=("use git source requirements"),
         )
         return parser
 
