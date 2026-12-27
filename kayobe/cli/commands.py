@@ -451,6 +451,15 @@ class ControlHostUpgrade(KayobeAnsibleMixin, VaultMixin, Command):
     * Generates an SSH key for the Ansible control host, if one does not exist.
     * Updates kolla-ansible on the Ansible control host.
     """
+    def get_parser(self, prog_name):
+        parser = super(ControlHostUpgrade, self).get_parser(prog_name)
+        group = parser.add_argument_group("Host Upgrade")
+        group.add_argument(
+            "--use-source-requirements",
+            action='store_true',
+            help=("use git source requirements"),
+        )
+        return parser
 
     def take_action(self, parsed_args):
         self.app.LOG.debug("Upgrading Kayobe Ansible control host")
