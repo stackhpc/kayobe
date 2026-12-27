@@ -1,0 +1,5 @@
+---
+features:
+  - |
+    Allow operators to use source requirements for Kayobe instead of Galaxy
+    requirements in the case of Galaxy flakiness.
