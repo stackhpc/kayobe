@@ -51,7 +51,7 @@ collections:
   - name: openstack.cloud
     source: https://opendev.org/openstack/ansible-collections-openstack
     type: git
-    version: '>=2.7.0,<3'
+    version: 2.7.0
   - name: stackhpc.linux
     source: https://github.com/stackhpc/ansible-collection-linux
     type: git
