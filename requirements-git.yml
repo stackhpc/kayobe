@@ -41,9 +41,8 @@ collections:
     type: git
     version: v1.2.7
   - name: junipernetworks.junos
-    source: https://github.com/Juniper/ansible-junos-stdlib/tree/master/ansible_collections/junipernetworks/junos
-    type: git
-    version: v11.1.1
+    source: https://github.com/Juniper/ansible-junos-stdlib/archive/refs/tags/v11.1.1.tar.gz
+    type: url
   - name: nvidia.nvue
     source: https://gitlab.com/nvidia-networking/systems-engineering/nvue
     type: git
