@@ -288,6 +288,11 @@ class ControlHostBootstrap(KayobeAnsibleMixin, KollaAnsibleMixin, VaultMixin,
             help=("only install dependencies "
                   "(default from KAYOBE_INSTALL_ONLY env var)"),
         )
+        install_group.add_argument(
+            "--use-source-requirements",
+            action='store_true',
+            help=("use git source requirements")
+        )
         return parser
 
     def take_action(self, parsed_args):

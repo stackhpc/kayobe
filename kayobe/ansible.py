@@ -81,9 +81,6 @@ def add_args(parser):
     parser.add_argument("-sh", "--skip-hooks", action="store", default=None,
                         help="disables hooks. Specify a pattern to skip "
                              "specific playbooks. \"all\" skips all playbooks")
-    parser.add_argument("--use-source-requirements", default=False,
-                        help="use git source requirements")
-
 
 def add_inventory_args(parser):
     """Add arguments required for running Ansible playbooks to a parser."""
