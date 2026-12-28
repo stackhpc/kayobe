@@ -77,10 +77,11 @@ configuration. Two things are compared against the expected version:
   ``kolla_ansible_venv`` was built from, as recorded by `pbr
   <https://docs.openstack.org/pbr/latest/>`__.
 
-Both of these paths are configured in the local environment, described below.
-The second comparison catches the case where the source code checkout has been
-updated but the package has not been reinstalled from it, leaving a stale
-Kolla Ansible in the virtual environment.
+Both of these paths are configured in the :ref:`local environment
+<configuration-kolla-ansible-local-environment>`. The second comparison catches
+the case where the source code checkout has been updated but the package has not
+been reinstalled from it, leaving a stale Kolla Ansible in the virtual
+environment.
 
 If either does not match, the command fails with a message showing the
 expected and actual versions. The control host can be brought back into line
@@ -91,7 +92,8 @@ using:
    kayobe control host upgrade
 
 The check may be disabled, for example when working from a locally modified
-Kolla Ansible checkout:
+Kolla Ansible checkout, or an editable install (``pip install -e``), for which
+the commit recorded by pbr may be out of date:
 
 .. code-block:: yaml
    :caption: ``$KAYOBE_CONFIG_PATH/kolla.yml``
@@ -155,6 +157,8 @@ custom template, for example:
     :caption: ``$KAYOBE_CONFIG_PATH/kolla/config/haproxy/haproxy.cfg``
 
     backend {{ inventory_hostname | myorg.kolla_filters.to_backend_name }}
+
+.. _configuration-kolla-ansible-local-environment:
 
 Local environment
 =================
@@ -866,6 +870,13 @@ which files are supported.
    ``watcher.conf``                Watcher configuration.
    ``watcher/*``                   Extended Watcher configuration.
    =============================== =======================================================
+
+If a file is empty, or contains only blank lines and comments (lines starting
+with ``#``), after templating or merging, it is not written to
+``$KOLLA_CONFIG_PATH/config``, and any existing copy of the file there is
+removed. This prevents an empty file from replacing a configuration file
+provided by Kolla Ansible. Files processed using the ``copy`` strategy are
+always written.
 
 Configuring an OpenStack Component
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

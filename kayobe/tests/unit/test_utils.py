@@ -15,6 +15,7 @@
 import logging
 import os
 import subprocess
+import tempfile
 import unittest
 from unittest import mock
 
@@ -320,6 +321,87 @@ key3:
         expected = ["/etc/kayobe/environments/environment-A"]
         paths = finder.ordered_paths()
         self.assertEqual(expected, paths)
+
+    def _environment_file(self, text):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env_path = os.path.join(tmp.name, "environments", "environment-A")
+        os.makedirs(env_path)
+        with open(os.path.join(env_path, ".kayobe-environment"), "w") as f:
+            f.write(text)
+        return tmp.name
+
+    def test_environment_finder_with_empty_metadata(self):
+        base_path = self._environment_file("")
+        finder = utils.EnvironmentFinder(base_path, 'environment-A')
+        self.assertEqual(["environment-A"], finder.ordered())
+
+    def test_environment_finder_with_invalid_metadata(self):
+        base_path = self._environment_file("- environment-B\n")
+        finder = utils.EnvironmentFinder(base_path, 'environment-A')
+        self.assertRaises(exception.Error, finder.ordered)
+
+    def _mock_dependencies(self, mock_metadata, dependencies):
+        def read_metadata(path):
+            env = os.path.basename(os.path.dirname(path))
+            if env in dependencies:
+                return {"dependencies": dependencies[env]}
+            return {}
+        mock_metadata.side_effect = read_metadata
+
+    @mock.patch.object(utils.EnvironmentFinder, "_read_metadata")
+    def test_environment_finder_independent_dependencies_listed_order(
+            self, mock_metadata):
+        # Dependencies with no order between them are ordered as listed, so
+        # that a later one takes precedence. The result must not depend on
+        # set iteration order: one of these two cases failed for any hash
+        # seed when dependencies were held in sets.
+        self._mock_dependencies(mock_metadata, {
+            "environment-C": ["environment-A", "environment-B"]})
+        finder = utils.EnvironmentFinder('/etc/kayobe', 'environment-C')
+        self.assertEqual(["environment-A", "environment-B", "environment-C"],
+                         finder.ordered())
+
+        self._mock_dependencies(mock_metadata, {
+            "environment-C": ["environment-B", "environment-A"]})
+        finder = utils.EnvironmentFinder('/etc/kayobe', 'environment-C')
+        self.assertEqual(["environment-B", "environment-A", "environment-C"],
+                         finder.ordered())
+
+    @mock.patch.object(utils.EnvironmentFinder, "_read_metadata")
+    def test_environment_finder_nested_dependencies_listed_order(
+            self, mock_metadata):
+        # A dependency comes after all of the dependencies of the one listed
+        # before it.
+        self._mock_dependencies(mock_metadata, {
+            "environment-C": ["environment-A", "environment-B"],
+            "environment-A": ["environment-X"]})
+        finder = utils.EnvironmentFinder('/etc/kayobe', 'environment-C')
+        self.assertEqual(["environment-X", "environment-A", "environment-B",
+                          "environment-C"],
+                         finder.ordered())
+
+    @mock.patch.object(utils.EnvironmentFinder, "_read_metadata")
+    def test_environment_finder_shared_dependency(self, mock_metadata):
+        self._mock_dependencies(mock_metadata, {
+            "environment-C": ["environment-A", "environment-B"],
+            "environment-A": ["environment-shared"],
+            "environment-B": ["environment-shared"]})
+        finder = utils.EnvironmentFinder('/etc/kayobe', 'environment-C')
+        self.assertEqual(["environment-shared", "environment-A",
+                          "environment-B", "environment-C"],
+                         finder.ordered())
+
+    @mock.patch.object(utils.EnvironmentFinder, "_read_metadata")
+    def test_environment_finder_dependency_overrides_listed_order(
+            self, mock_metadata):
+        # B depends on A, so A comes first even though it is listed last.
+        self._mock_dependencies(mock_metadata, {
+            "environment-C": ["environment-B", "environment-A"],
+            "environment-B": ["environment-A"]})
+        finder = utils.EnvironmentFinder('/etc/kayobe', 'environment-C')
+        self.assertEqual(["environment-A", "environment-B", "environment-C"],
+                         finder.ordered())
 
     @mock.patch.object(utils.EnvironmentFinder, "_read_metadata")
     def test_environment_finder_with_dependency_chain(self, mock_yaml):
